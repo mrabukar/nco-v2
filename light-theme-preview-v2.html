@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NITMC Light Theme Preview v2</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; display: flex; height: 100vh; overflow: hidden; }
+
+  /* ── COLOUR TOKENS ── */
+  :root {
+    --page-bg:       oklch(0.89 0.022 235);   /* noticeably deeper blue-grey */
+    --sidebar-bg:    oklch(1 0 0);             /* pure white sidebar */
+    --card-bg:       oklch(1 0 0);             /* white cards */
+    --topbar-bg:     oklch(1 0 0);             /* white topbar */
+    --primary:       oklch(0.48 0.23 215);     /* vibrant command blue */
+    --primary-faint: oklch(0.48 0.23 215 / 12%);
+    --primary-soft:  oklch(0.48 0.23 215 / 25%);
+    --fg:            oklch(0.10 0.025 235);
+    --muted:         oklch(0.50 0.015 235);
+    --border:        oklch(0 0 0 / 8%);
+    --sidebar-border:oklch(0 0 0 / 9%);
+    --green:         oklch(0.46 0.18 155);
+    --amber:         oklch(0.62 0.18 75);
+    --red:           oklch(0.54 0.26 25);
+    --purple:        oklch(0.50 0.20 290);
+    --card-shadow:
+      0 1px 2px oklch(0.10 0.025 235 / 6%),
+      0 4px 20px oklch(0.10 0.025 235 / 9%),
+      0 1px 0 oklch(1 0 0 / 80%) inset;
+    --sidebar-shadow: 2px 0 24px oklch(0.10 0.025 235 / 10%);
+    --topbar-shadow:  0 1px 0 oklch(0 0 0 / 7%), 0 2px 16px oklch(0.10 0.025 235 / 6%);
+  }
+
+  /* ── LAYOUT ── */
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--sidebar-border);
+    box-shadow: var(--sidebar-shadow);
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+  }
+
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--page-bg);
+    overflow: hidden;
+  }
+
+  .topbar {
+    height: 52px;
+    background: var(--topbar-bg);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--topbar-shadow);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 20px;
+    flex-shrink: 0;
+    z-index: 5;
+  }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ── SIDEBAR ── */
+  .logo-area {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--sidebar-border);
+    flex-shrink: 0;
+  }
+
+  .logo-icon {
+    width: 28px; height: 28px;
+    background: var(--primary-faint);
+    border: 1px solid var(--primary-soft);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .logo-text { flex: 1; min-width: 0; }
+  .logo-title {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--fg); line-height: 1;
+  }
+  .logo-sub {
+    font-size: 8px; color: var(--muted); letter-spacing: 0.04em;
+    margin-top: 2px; line-height: 1.2;
+  }
+
+  nav { flex: 1; padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 10px; border-radius: 7px;
+    font-size: 12.5px; cursor: pointer;
+    transition: all 0.15s; text-decoration: none;
+    color: oklch(0.40 0.015 235);
+    position: relative;
+  }
+  .nav-item:hover {
+    background: oklch(0.94 0.015 235);
+    color: var(--fg);
+  }
+  .nav-item.active {
+    background: var(--primary-faint);
+    color: var(--primary);
+    font-weight: 600;
+    border: 1px solid var(--primary-soft);
+    box-shadow: 0 1px 4px oklch(0.48 0.23 215 / 12%);
+  }
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 20%; bottom: 20%;
+    width: 3px;
+    background: var(--primary);
+    border-radius: 0 3px 3px 0;
+    margin-left: -8px;
+  }
+  .nav-item.dim { opacity: 0.38; cursor: not-allowed; }
+  .nav-icon { font-size: 14px; width: 16px; text-align: center; flex-shrink: 0; }
+  .nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav-badge {
+    font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 99px;
+    background: var(--primary-soft); color: var(--primary);
+    min-width: 18px; text-align: center;
+  }
+  .nav-item.active .nav-badge {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .sidebar-footer {
+    padding: 10px 16px 12px;
+    border-top: 1px solid var(--sidebar-border);
+  }
+  .status-dot { display: inline-flex; align-items: center; gap: 5px; }
+  .dot-green {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 2px oklch(0.46 0.18 155 / 20%);
+  }
+  .status-label { font-size: 9.5px; color: var(--muted); }
+  .version { font-size: 8px; color: oklch(0.60 0.01 235); margin-top: 3px; }
+
+  /* ── TOPBAR ── */
+  .breadcrumb { font-size: 11px; color: var(--muted); letter-spacing: 0.02em; }
+  .breadcrumb strong { color: var(--fg); font-weight: 600; }
+  .topbar-gap { flex: 1; }
+  .search-bar {
+    background: oklch(0.93 0.012 235);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 12px;
+    font-size: 11.5px;
+    color: var(--muted);
+    width: 220px;
+  }
+  .topbar-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: oklch(0.46 0.18 155 / 12%);
+    border: 1px solid oklch(0.46 0.18 155 / 25%);
+    border-radius: 99px;
+    padding: 3px 10px;
+    font-size: 10.5px; font-weight: 600; color: var(--green);
+  }
+  .alert-chip {
+    background: oklch(0.54 0.26 25 / 12%);
+    border: 1px solid oklch(0.54 0.26 25 / 25%);
+    border-radius: 99px;
+    padding: 3px 10px;
+    font-size: 10.5px; font-weight: 700; color: var(--red);
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .topbar-btn {
+    width: 30px; height: 30px; border-radius: 7px;
+    background: oklch(0.93 0.012 235);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: var(--muted); cursor: pointer;
+  }
+  .time { font-size: 11px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--primary-faint);
+    border: 2px solid var(--primary-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--primary);
+  }
+
+  /* ── ALERT TICKER ── */
+  .ticker {
+    background: oklch(0.13 0.03 235);
+    border: 1px solid oklch(1 0 0 / 8%);
+    border-radius: 8px;
+    overflow: hidden;
+    height: 36px;
+    display: flex;
+    align-items: stretch;
+    box-shadow: 0 2px 12px oklch(0.13 0.03 235 / 30%);
+    flex-shrink: 0;
+  }
+  .ticker-label {
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 12px;
+    background: oklch(0.54 0.26 25 / 18%);
+    border-right: 1px solid oklch(1 0 0 / 8%);
+    flex-shrink: 0;
+  }
+  .ticker-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 6px var(--red);
+    animation: pulse 1.5s ease infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(0.85)} }
+  .ticker-live { font-size: 9px; font-weight: 800; color: var(--red); letter-spacing: 0.12em; text-transform: uppercase; }
+  .ticker-scroll {
+    flex: 1; display: flex; align-items: center;
+    padding: 0 12px; font-size: 11.5px; color: oklch(0.88 0.01 235);
+    overflow: hidden; white-space: nowrap;
+  }
+  .ticker-sep { color: oklch(1 0 0 / 15%); margin: 0 10px; }
+  .ticker-crit { color: var(--red); font-weight: 600; }
+  .ticker-warn { color: var(--amber); font-weight: 600; }
+
+  /* ── KPI GRID ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3,1fr); } }
+
+  .kpi-card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    position: relative;
+    padding: 14px;
+  }
+  .kpi-accent {
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    border-radius: 0;
+  }
+  .kpi-label {
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .kpi-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .kpi-value { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+  .kpi-unit { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 2px; }
+  .kpi-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .kpi-trend { font-size: 10px; color: var(--muted); margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+
+  .kpi-normal .kpi-accent { background: var(--green); }
+  .kpi-normal .kpi-value  { color: var(--fg); }
+  .kpi-normal .kpi-icon   { background: oklch(0.46 0.18 155 / 12%); color: var(--green); }
+
+  .kpi-warn .kpi-accent { background: var(--amber); }
+  .kpi-warn .kpi-value  { color: var(--amber); }
+  .kpi-warn .kpi-icon   { background: oklch(0.62 0.18 75 / 12%); color: var(--amber); }
+
+  .kpi-crit .kpi-accent { background: var(--red); box-shadow: 0 0 8px oklch(0.54 0.26 25 / 40%); }
+  .kpi-crit .kpi-value  { color: var(--red); }
+  .kpi-crit .kpi-icon   { background: oklch(0.54 0.26 25 / 12%); color: var(--red); }
+
+  .kpi-blue .kpi-accent { background: var(--primary); }
+  .kpi-blue .kpi-value  { color: var(--fg); }
+  .kpi-blue .kpi-icon   { background: var(--primary-faint); color: var(--primary); }
+
+  /* ── LOWER PANELS ── */
+  .lower-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--card-bg);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-title { font-size: 12px; font-weight: 700; color: var(--fg); flex: 1; }
+  .panel-badge {
+    font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+    background: oklch(0.46 0.18 155 / 12%); color: var(--green); border: 1px solid oklch(0.46 0.18 155 / 20%);
+  }
+  .panel-body { flex: 1; padding: 14px; position: relative; }
+
+  /* Map placeholder */
+  .map-placeholder {
+    width: 100%; height: 100%; min-height: 220px;
+    background: linear-gradient(135deg, oklch(0.91 0.018 235) 0%, oklch(0.87 0.022 240) 100%);
+    border-radius: 6px;
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .map-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(oklch(0 0 0 / 4%) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(0 0 0 / 4%) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+  .map-label { color: var(--muted); font-size: 11px; font-weight: 600; z-index: 1; }
+  .map-dot {
+    position: absolute; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--red); box-shadow: 0 0 12px var(--red);
+    animation: pulse 1.5s ease infinite;
+  }
+  .map-dot.d2 { background: var(--amber); box-shadow: 0 0 10px var(--amber); top: 55%; left: 60%; animation-delay: 0.4s; }
+  .map-dot.d3 { background: var(--amber); box-shadow: 0 0 10px var(--amber); top: 70%; left: 30%; animation-delay: 0.8s; width: 8px; height: 8px; }
+  .map-dot.d1 { top: 38%; left: 45%; }
+
+  /* Incident list */
+  .inc-item {
+    padding: 10px 0;
+    border-bottom: 1px solid oklch(0 0 0 / 5%);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .inc-item:last-child { border-bottom: none; }
+  .inc-row { display: flex; align-items: center; gap: 6px; }
+  .inc-id { font-size: 10px; font-weight: 700; color: var(--muted); }
+  .inc-title { font-size: 12px; font-weight: 600; color: var(--fg); flex: 1; }
+  .badge {
+    font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .badge-crit { background: oklch(0.54 0.26 25 / 14%); color: var(--red); border: 1px solid oklch(0.54 0.26 25 / 25%); }
+  .badge-high { background: oklch(0.62 0.18 75 / 14%); color: var(--amber); border: 1px solid oklch(0.62 0.18 75 / 25%); }
+  .badge-med  { background: var(--primary-faint); color: var(--primary); border: 1px solid var(--primary-soft); }
+  .inc-meta { font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+
+  /* Second KPI row */
+  .kpi-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-text">
+      <div class="logo-title">NITMC</div>
+      <div class="logo-sub">National Traffic Command</div>
+    </div>
+  </div>
+
+  <nav>
+    <a class="nav-item active">
+      <span class="nav-icon">⊞</span>
+      <span class="nav-label">National Overview</span>
+      <span class="nav-badge">4</span>
+    </a>
+    <div class="nav-item dim">
+      <span class="nav-icon">◈</span>
+      <span class="nav-label">Operations</span>
+    </div>
+    <a class="nav-item">
+      <span class="nav-icon">◉</span>
+      <span class="nav-label">GIS Dashboard</span>
+    </a>
+    <div class="nav-item dim">
+      <span class="nav-icon">⚠</span>
+      <span class="nav-label">Incidents</span>
+      <span class="nav-badge" style="opacity:.4">23</span>
+    </div>
+    <div class="nav-item dim">
+      <span class="nav-icon">↗</span>
+      <span class="nav-label">Analytics</span>
+    </div>
+    <div class="nav-item dim">
+      <span class="nav-icon">◫</span>
+      <span class="nav-label">Executive View</span>
+    </div>
+    <div class="nav-item dim">
+      <span class="nav-icon">⬡</span>
+      <span class="nav-label">Integration Health</span>
+    </div>
+    <div class="nav-item dim">
+      <span class="nav-icon">⚙</span>
+      <span class="nav-label">Admin</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="status-dot">
+      <div class="dot-green"></div>
+      <span class="status-label">Live — All systems operational</span>
+    </div>
+    <div class="version">v1.0.0 · Phase 1</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="breadcrumb">NCOP <span style="color:var(--muted);margin:0 4px">/</span> <strong>National Common Operating Picture</strong></div>
+    <div class="topbar-gap"></div>
+    <div class="search-bar">🔍 &nbsp;Search incidents, roads...</div>
+    <div class="topbar-chip">● LIVE</div>
+    <div class="alert-chip">🔔 4 CRITICAL</div>
+    <div class="topbar-btn">🌙</div>
+    <div class="time">09:55:08<br><span style="font-size:9px;font-weight:400;color:var(--muted)">Wed, 10 Jun 2026</span></div>
+    <div class="avatar">OP</div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ALERT TICKER -->
+    <div class="ticker">
+      <div class="ticker-label">
+        <div class="ticker-dot"></div>
+        <span class="ticker-live">Live Alerts</span>
+      </div>
+      <div class="ticker-scroll">
+        <span class="ticker-crit">[09:02]</span>&nbsp;CRITICAL: Accident — PLUS Expressway KM 234 southbound, 2 lanes blocked
+        <span class="ticker-sep">•</span>
+        <span class="ticker-warn">[09:05]</span>&nbsp;WARNING: Flash flood risk — Kuantan coastal roads, advisory issued
+        <span class="ticker-sep">•</span>
+        ℹ <span style="color:var(--primary);font-weight:600">&nbsp;[09:15]</span>&nbsp;INFO: Planned road closure — Jalan Kuching KL, effective 10:00–16:00
+        <span class="ticker-sep">•</span>
+        <span class="ticker-warn">[09:23]</span>&nbsp;WARNING: Heavy congestion — NPE interchange, delay 18 min
+      </div>
+    </div>
+
+    <!-- KPI ROW 1 -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-crit">
+        <div class="kpi-accent"></div>
+        <div class="kpi-label">Active Incidents</div>
+        <div class="kpi-row">
+          <div>
+            <div class="kpi-value">23</div>
+            <div class="kpi-trend">↗ +4 from 1h ago</div>
+          </div>
+          <div class="kpi-icon">⚠</div>
+        </div>
+      </div>
+      <div class="kpi-card kpi-crit">
+        <div class="kpi-accent"></div>
+        <div class="kpi-label">Critical Incidents</div>
+        <div class="kpi-row">
+          <div>
+            <div class="kpi-value">4</div>
+            <div class="kpi-trend">↗ +1 from 1h ago</div>
+          </div>
+          <div class="kpi-icon">🔥</div>
+        </div>
+      </div>
+      <div class="kpi-card kpi-warn">
+        <div class="kpi-accent"></div>
+        <div class="kpi-label">Congestion Index</div>
+        <div class="kpi-row">
+          <div>
+            <div class="kpi-value">78<span class="kpi-unit">%</span></div>
+            <div class="kpi-trend">↗ +12% from 1h ago</div>
+          </div>
+          <div class="kpi-icon">📈</div>
+        </div>
+      </div>
+      <div class="kpi-card kpi-warn">
+        <div class="kpi-accent"></div>
+        <div class="kpi-label">Average Speed</div>
+        <div class="kpi-row">
+          <div>
+            <div class="kpi-value">42<span class="kpi-unit">km/h</span></div>
+            <div class="kpi-trend">↘ −8 km/h from baseline</div>
+          </div>
+          <div class="kpi-icon">⟳</div>
+        </div>
+      </div>
+      <div class="kpi-card kpi-normal">
+        <div class="kpi-accent"></div>
+        <div class="kpi-label">CCTV Online</div>
+        <div class="kpi-row">
+          <div>
+            <div class="kpi-value" style="font-size:18px">1,245<span class="kpi-unit">/ 1,300</span></div>
+            <div class="kpi-trend">— 95.6% uptime</div>
+          </div>
+          <div class="kpi-icon">📷</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI ROW 2 -->
+    <div class="kpi-grid-2">
+      <div class="kpi-card kpi-warn">
+        <div class="kpi-accent"></div>
+        <div class="kpi-label">Signal Faults</div>
+        <div class="kpi-row">
+          <div>
+            <div class="kpi-value">18</div>
+            <div class="kpi-trend">↘ −3 resolved today</div>
+          </div>
+          <div class="kpi-icon">🚦</div>
+        </div>
+      </div>
+      <div class="kpi-card kpi-blue">
+        <div class="kpi-accent"></div>
+        <div class="kpi-label">ANPR Events Today</div>
+        <div class="kpi-row">
+          <div>
+            <div class="kpi-value" style="font-size:20px">240,000</div>
+            <div class="kpi-trend">↗ +12% vs yesterday</div>
+          </div>
+          <div class="kpi-icon">⬛</div>
+        </div>
+      </div>
+      <div class="kpi-card kpi-normal">
+        <div class="kpi-accent"></div>
+        <div class="kpi-label">Data Feed Health</div>
+        <div class="kpi-row">
+          <div>
+            <div class="kpi-value">96<span class="kpi-unit">%</span></div>
+            <div class="kpi-trend">— All critical feeds up</div>
+          </div>
+          <div class="kpi-icon">📶</div>
+        </div>
+      </div>
+      <div class="kpi-card kpi-warn">
+        <div class="kpi-accent"></div>
+        <div class="kpi-label">Weather Risk Alerts</div>
+        <div class="kpi-row">
+          <div>
+            <div class="kpi-value">5</div>
+            <div class="kpi-trend">↗ +2 from morning</div>
+          </div>
+          <div class="kpi-icon">🌧</div>
+        </div>
+      </div>
+      <div class="kpi-card kpi-normal">
+        <div class="kpi-accent"></div>
+        <div class="kpi-label">SLA Compliance</div>
+        <div class="kpi-row">
+          <div>
+            <div class="kpi-value">99.2<span class="kpi-unit">%</span></div>
+            <div class="kpi-trend">↗ Above target 98%</div>
+          </div>
+          <div class="kpi-icon">✓</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOWER PANELS -->
+    <div class="lower-grid">
+      <!-- Map -->
+      <div class="panel">
+        <div class="panel-header">
+          <span style="font-size:13px">◉</span>
+          <span class="panel-title">National Traffic Map</span>
+          <span style="font-size:9px;color:var(--green);font-weight:700;display:flex;align-items:center;gap:4px">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block"></span> Live
+          </span>
+        </div>
+        <div class="panel-body">
+          <div class="map-placeholder">
+            <div class="map-grid"></div>
+            <span class="map-label">🗺 Malaysia — Live Incident Overlay</span>
+            <div class="map-dot d1"></div>
+            <div class="map-dot d2"></div>
+            <div class="map-dot d3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Incidents -->
+      <div class="panel">
+        <div class="panel-header">
+          <span style="font-size:13px">⚠</span>
+          <span class="panel-title">Active Incidents</span>
+          <span class="panel-badge">8 active</span>
+        </div>
+        <div class="panel-body" style="padding: 6px 14px;">
+          <div class="inc-item">
+            <div class="inc-row">
+              <span class="inc-id">INC-001</span>
+              <span class="badge badge-crit">CRITICAL</span>
+            </div>
+            <div class="inc-title">Accident</div>
+            <div class="inc-meta">
+              <span>📍 PLUS Expressway KM 234</span>
+              <span>🕐 08:42</span>
+            </div>
+          </div>
+          <div class="inc-item">
+            <div class="inc-row">
+              <span class="inc-id">INC-002</span>
+              <span class="badge badge-high">HIGH</span>
+            </div>
+            <div class="inc-title">Road Closure</div>
+            <div class="inc-meta">
+              <span>📍 Jalan Kuching, KL</span>
+              <span>🕐 09:15</span>
+            </div>
+          </div>
+          <div class="inc-item">
+            <div class="inc-row">
+              <span class="inc-id">INC-003</span>
+              <span class="badge badge-high">HIGH</span>
+            </div>
+            <div class="inc-title">Flood</div>
+            <div class="inc-meta">
+              <span>📍 Lebuh Raya Pantai Timur KM 88</span>
+              <span>🕐 09:31</span>
+            </div>
+          </div>
+          <div class="inc-item">
+            <div class="inc-row">
+              <span class="inc-id">INC-004</span>
+              <span class="badge badge-med">MEDIUM</span>
+            </div>
+            <div class="inc-title">Debris on Road</div>
+            <div class="inc-meta">
+              <span>📍 Federal Route 2, Seremban</span>
+              <span>🕐 09:48</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+</body>
+</html>
